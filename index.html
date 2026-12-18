@@ -12,7 +12,7 @@
 <small id=msg role=status>Enter your address above or explore the sample below.</small></div>
 <link rel=stylesheet href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"><main><section><div id=map hidden></div><canvas id="view" aria-label="Interactive 3D conservatory"></canvas><div class=badge>◇　Sample property · 3D</div><small class=hint>Drag to rotate & tilt　·　Scroll to zoom</small>
 <div class=bar><button title="Rotate left" onclick="move(-.32,0)">←</button><button title="Rotate right" onclick="move(.32,0)">→</button><button title="View from above" onclick="move(0,.2)">↑</button><button title="Lower camera" onclick="move(0,-.2)">↓</button><button title="Zoom out" onclick="zoom(.88)">−</button><button title="Zoom in" onclick="zoom(1.14)">+</button><button title="Reset camera" onclick="a=.61;t=.49;z=1;draw()">↺</button></div></section>
-<aside><em>CONSERVATORY STUDIO</em><h1>Design your space</h1><div id=fit hidden oninput="renderMap()"><small id=fitText></small><div class=row><button onclick="orbit(-30)">↶ Left</button><button onclick="orbit(30)">Right ↷</button><button onclick="tiltMap(-15)">Top</button><button onclick="tiltMap(15)">Side</button></div><label>Width (m) · <span>5</span><input type=range id=spanW min=1 max=12 step=0.1 value=5></label><label>Depth (m) · <span>3.6</span><input type=range id=depth min=1 max=10 step=0.1 value=3.6></label><label>Eaves height (m) · <span>2.5</span><input type=range id=heightM min=1.8 max=9 step=0.1 value=2.5></label><label>Rotation (°) · <span>0</span><input type=range id=rot min=0 max=360 step=1 value=0></label><small>Illustrative placement only. Building heights may be estimated. Use a photo for surface detail.</small></div><div id=photoTools hidden><p id=instructions></p><button onclick="target=0;tab=0;panel()">Mark roof</button> <button onclick="target=1;tab=1;panel()">Mark window</button> <button onclick="marks[target].pop();draw()">Undo</button></div><nav><button id=rt onclick="tab=0;panel()">Roof styles</button><button id=st onclick="tab=1;panel()">Window shades</button></nav><div id=options></div><hr><button class="primary wide" onclick="review()">Review design　 →</button><small style="text-align:center;margin-top:10px">Illustrative products · Client prototype</small></aside></main>
+<aside><em>CONSERVATORY STUDIO</em><h1>Design your space</h1><div id=fit hidden oninput="renderMap()"><button id=buildingToggle hidden onclick="buildings(!flat)">Show 3D buildings</button><small id=fitText></small><div class=row><button onclick="orbit(-30)">↶ Left</button><button onclick="orbit(30)">Right ↷</button><button onclick="tiltMap(-15)">Top</button><button onclick="tiltMap(15)">Side</button></div><label>Width (m) · <span>5</span><input type=range id=spanW min=1 max=12 step=0.1 value=5></label><label>Depth (m) · <span>3.6</span><input type=range id=depth min=1 max=10 step=0.1 value=3.6></label><label>Eaves height (m) · <span>2.5</span><input type=range id=heightM min=1.8 max=9 step=0.1 value=2.5></label><label>Rotation (°) · <span>0</span><input type=range id=rot min=0 max=360 step=1 value=0></label><small>Illustrative placement only. Building heights may be estimated. Use a photo for surface detail.</small></div><div id=photoTools hidden><p id=instructions></p><button onclick="target=0;tab=0;panel()">Mark roof</button> <button onclick="target=1;tab=1;panel()">Mark window</button> <button onclick="marks[target].pop();draw()">Undo</button></div><nav><button id=rt onclick="tab=0;panel()">Roof styles</button><button id=st onclick="tab=1;panel()">Window shades</button></nav><div id=options></div><hr><button class="primary wide" onclick="review()">Review design　 →</button><small style="text-align:center;margin-top:10px">Illustrative products · Client prototype</small></aside></main>
 <dialog id=summary><h2>Your design</h2><img id="previewPic" style="width:100%" alt="Design preview"><p id=details style="white-space:pre-line"></p><div class=row><button onclick="summary.close()">Keep editing</button><button class=primary onclick="save()">Save image ↓</button></div></dialog>
 <script>
 let tab=0,r=0,s=0,f=0,d=60,a=.61,t=.49,z=1,address='Sample property',ctx=view.getContext('2d')
@@ -21,11 +21,11 @@ window.eavesReady=()=>{};let mode='sample',map,point,googleLib,parts=[],placed=f
 const fit=document.getElementById('fit'),holder=document.getElementById('map'),notice=document.getElementById('msg')
 function statusMsg(x){notice.textContent=x}
 function resetMode(m){
- if(map)map.remove();map=null;parts=[];holder.replaceChildren();placed=false;mode=m
+ if(map)map.remove();map=null;parts=[];holder.replaceChildren();placed=false;mode=m;buildingToggle.hidden=true
  document.body.classList.toggle('mapped',m==='osm'||m==='google');fit.hidden=holder.hidden=!document.body.classList.contains('mapped');photoTools.hidden=m!=='photo'
  document.querySelector('.badge').textContent=m==='photo'?'Your photo · 2D':'◇　Sample property · 3D'
  document.querySelector('.hint').hidden=document.querySelector('.bar').hidden=m==='photo'
- document.querySelector('.bar').style.display=m==='photo'?'none':'flex'
+ document.querySelector('.bar').style.display=m==='sample'?'flex':'none'
 }
 function sample(){epoch++;go.disabled=false;resetMode('sample');address='Sample property';statusMsg('Exploring the sample conservatory.');draw()}
 function loadJS(url){return new Promise((ok,fail)=>{let a=document.createElement('script');a.src=url;a.onload=ok;a.onerror=fail;document.head.append(a);setTimeout(()=>fail(Error('Network timeout')),15000)})}
@@ -60,14 +60,16 @@ lookup.onsubmit=async e=>{
  if(src)map.addLayer({id:'homes',type:'fill-extrusion',source:src,'source-layer':'building',paint:{'fill-extrusion-color':'#b0bcb7','fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-opacity':.72}})
  map.addSource('design',{type:'geojson',data:{type:'FeatureCollection',features:[]}})
  map.addLayer({id:'products',source:'design',type:'fill-extrusion',paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height'],'fill-extrusion-color':['get','color']}})
- map.on('click',e=>place(e.lngLat.lng,e.lngLat.lat));statusMsg(label+' — confirm the correct building and click the centre of the conservatory.')})
+ buildings(false);map.on('click',e=>place(e.lngLat.lng,e.lngLat.lat));statusMsg(label+' — confirm the correct building and click the centre of the conservatory.')})
  statusMsg(label+' · Loading estimated 3D building outlines…')
  setTimeout(()=>{if(active===map&&!map.getSource('design'))statusMsg('Map unavailable. Try a local photo or the sample model.')},18000)
  }
  if(id===epoch){fitText.textContent='Click the conservatory centre on the map to place your design.';holder.scrollIntoView({block:'center'})}
  }catch(err){if(id===epoch){resetMode('sample');address='Sample property';draw();statusMsg('Could not load the home. Check the postcode, network or Google key. Showing the sample. You can also use your own photo.')}}finally{if(id===epoch)go.disabled=false}
 }
-function place(lng,lat){point={lng,lat};placed=true;fitText.textContent='Design placed. Click again to reposition. Adjust dimensions to match your conservatory.';if(mode==='osm')map.easeTo({center:[lng,lat],zoom:20.4,pitch:52});else{map.center={lng,lat,altitude:2};map.range=26;map.tilt=52}renderMap()}
+let flat=false
+function buildings(value){flat=value;if(map.getLayer('homes'))map.setPaintProperty('homes','fill-extrusion-height',value ? 0.12 : ['coalesce',['get','render_height'],6]);buildingToggle.hidden=false;buildingToggle.textContent=value?'Show 3D buildings':'Flatten buildings'}
+function place(lng,lat){point={lng,lat};placed=true;fitText.textContent='Design placed. Click again to reposition. Adjust dimensions to match your conservatory.';if(mode==='osm'){buildings(true);map.easeTo({center:[lng,lat],zoom:20.4,pitch:52})}else{map.center={lng,lat,altitude:2};map.range=26;map.tilt=52}renderMap()}
 function renderMap(){
  for(let input of fit.querySelectorAll('input'))input.previousElementSibling.textContent=input.value
  if(!placed||!map)return

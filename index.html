@@ -1,0 +1,160 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Eaves | Conservatory Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183c33;font:15px Arial;background:#fafaf7}header,main,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:18px 4%;border-bottom:1px solid #ddd;background:white}strong{font: bold 32px Georgia;letter-spacing:-2px}strong svg{vertical-align:middle;margin-right:8px}button,input{font:inherit;border:1px solid #d6dcd6;background:white;color:inherit;padding:12px 16px;border-radius:10px}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{background:#eef3ee}.primary,.primary:hover{background:#164c3c;color:white}main{padding:3vw 4%;align-items:stretch;gap:3vw;max-width:1650px;margin:auto}section{position:relative;flex:1;background:radial-gradient(ellipse at 48% 38%,#fafaf5,#dee4dc);border-radius:20px;overflow:hidden;min-height:620px}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}aside{width:min(365px,34vw)}h1,h2{font:normal 38px Georgia;letter-spacing:-1.4px;margin:10px 0 16px}small,p{color:#60746c;line-height:1.5}label,b{display:block;margin:20px 0 10px}small{display:block;font-weight:400;font-size:13px}em{font: bold 11px Arial;letter-spacing:2px;color:#59756a}nav{background:#e8ece7;border-radius:12px;padding:4px;gap:4px}nav button{flex:1;background:none;border:none}nav .on{background:white;box-shadow:0 2px 5px #0001}.card{width:100%;margin:5px 0;display:flex;align-items:center;text-align:left;gap:15px;padding:10px;font-size:16px}.card.on{border-color:#245845;box-shadow:inset 0 0 0 1px #245845;background:#f2f7ef}.card:after{content:'';border:1px solid #cad4cc;border-radius:50%;width:18px;height:18px;margin-left:auto;text-align:center}.card.on:after{content:'✓';color:white;background:#245845;font-size:14px}i{display:block;width:76px;height:56px;border-radius:6px;background:repeating-linear-gradient(0deg,#0004 0 2px,transparent 3px 12px),repeating-linear-gradient(90deg,#fff2 0 1px,transparent 2px 24px),var(--c);transform:skewY(-3deg)}.dot{padding:0;width:34px;height:34px;border-radius:50%;margin:4px 12px 4px 3px}.dot.on{outline:2px solid #265442;outline-offset:3px}.bar,.badge{position:absolute;display:flex;align-items:center;background:#fffffff2;border-radius:12px;padding:5px;box-shadow:0 3px 16px #182a2210}.bar{bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap}.bar button{border:none;font-size:20px;padding:9px 13px}.badge{left:20px;top:20px;padding:10px 14px;font-size:13px}.hint{position:absolute;bottom:90px;text-align:center;width:100%;pointer-events:none}dialog{border:none;border-radius:18px;padding:30px;width:min(420px,94%);color:inherit}dialog::backdrop{background:#12352c70}input{width:100%;accent-color:#164c3c}.wide{width:100%;margin-top:22px}hr{border:0;border-top:1px solid #ddd;margin:22px 0 0}
+@media(max-width:800px){main{display:block;padding:14px}aside{width:auto;padding:20px 6px}section{height:52vh;min-height:365px}.bar{bottom:12px}.hint{bottom:68px}.badge{top:10px;left:10px}header button{font-size:12px;padding:9px}strong{font-size:25px}h1{font-size:32px}}
+</style>
+<header><strong><svg width="36" height="32" fill="none" stroke="#277158" stroke-width="3"><path d="M1 18L18 3 35 18M6 16V29H30V16M13 29V18L18 13 23 18V29"/></svg>Eaves</strong><button onclick="document.getElementById('file').click()">Use my photo</button><input type=file id=file accept="image/jpeg,image/png,image/webp"></header><style>
+#find{margin:24px 4% 0;background:white;padding:18px 22px;border-radius:16px;border:1px solid #dde3db}#find form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}#find label{margin:0;flex:1;min-width:125px;font-size:13px}#find input{margin-top:6px;font-size:16px}#find small{margin-top:9px}#map{position:absolute;inset:0}#map>*:first-child{height:100%}#fit{background:#edf2e9;padding:12px;border-radius:12px;margin-bottom:16px}#fit label{margin:7px 0;font-size:13px}#fit input{padding:0}#fit button{padding:8px}#msg{font-weight:bold;color:#205542}#map canvas{position:absolute}#map .maplibregl-ctrl button{padding:0}#map .maplibregl-ctrl-attrib{font-size:11px}#map[hidden],#fit[hidden],.mapped section>:not(#map){display:none}.mapped section{min-height:580px;max-height:760px;position:sticky;top:10px}#pc{text-transform:uppercase}#find details{font-size:13px;margin-top:8px}#find summary{cursor:pointer}#key{max-width:480px}#photoTools{margin-bottom:15px}#photoTools button{padding:8px}#file{display:none}@media(max-width:800px){.mapped section{position:relative;min-height:400px;top:0}#find{padding:14px;margin:14px}#find form button{flex:1;white-space:nowrap}}
+</style>
+<div id=find><form id=lookup><label>UK postcode<input required id=pc autocomplete=postal-code placeholder="SN1 1AA" maxlength=9></label><label style="flex:2">House number or name and street<input id=street autocomplete=street-address required maxlength=100 placeholder="12 High Street"></label><button class=primary id=go>Find my home →</button><button type=button onclick="sample()">Sample model</button></form>
+<small>Search sends your postcode to Postcodes.io and address to Photon for location matching. OpenFreeMap supplies building outlines. Use a public example for testing.</small>
+<details><summary>Photorealistic 3D · optional Google Maps setup</summary><p>Use a website-restricted Maps JavaScript API key with billing and geocoding enabled. With a key, searches go to Google. Coverage varies. Reload to clear the key.</p><input id=key type=password autocomplete=off placeholder="Google Maps browser key"></details>
+<small id=msg role=status>Enter your address above or explore the sample below.</small></div>
+<link rel=stylesheet href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"><main><section><div id=map hidden></div><canvas id="view" aria-label="Interactive 3D conservatory"></canvas><div class=badge>◇　Sample property · 3D</div><small class=hint>Drag to rotate & tilt　·　Scroll to zoom</small>
+<div class=bar><button title="Rotate left" onclick="move(-.32,0)">←</button><button title="Rotate right" onclick="move(.32,0)">→</button><button title="View from above" onclick="move(0,.2)">↑</button><button title="Lower camera" onclick="move(0,-.2)">↓</button><button title="Zoom out" onclick="zoom(.88)">−</button><button title="Zoom in" onclick="zoom(1.14)">+</button><button title="Reset camera" onclick="a=.61;t=.49;z=1;draw()">↺</button></div></section>
+<aside><em>CONSERVATORY STUDIO</em><h1>Design your space</h1><div id=fit hidden oninput="renderMap()"><small id=fitText></small><div class=row><button onclick="orbit(-30)">↶ Left</button><button onclick="orbit(30)">Right ↷</button><button onclick="tiltMap(-15)">Top</button><button onclick="tiltMap(15)">Side</button></div><label>Width (m) · <span>5</span><input type=range id=spanW min=1 max=12 step=0.1 value=5></label><label>Depth (m) · <span>3.6</span><input type=range id=depth min=1 max=10 step=0.1 value=3.6></label><label>Eaves height (m) · <span>2.5</span><input type=range id=heightM min=1.8 max=9 step=0.1 value=2.5></label><label>Rotation (°) · <span>0</span><input type=range id=rot min=0 max=360 step=1 value=0></label><small>Illustrative placement only. Building heights may be estimated. Use a photo for surface detail.</small></div><div id=photoTools hidden><p id=instructions></p><button onclick="target=0;tab=0;panel()">Mark roof</button> <button onclick="target=1;tab=1;panel()">Mark window</button> <button onclick="marks[target].pop();draw()">Undo</button></div><nav><button id=rt onclick="tab=0;panel()">Roof styles</button><button id=st onclick="tab=1;panel()">Window shades</button></nav><div id=options></div><hr><button class="primary wide" onclick="review()">Review design　 →</button><small style="text-align:center;margin-top:10px">Illustrative products · Client prototype</small></aside></main>
+<dialog id=summary><h2>Your design</h2><img id="previewPic" style="width:100%" alt="Design preview"><p id=details style="white-space:pre-line"></p><div class=row><button onclick="summary.close()">Keep editing</button><button class=primary onclick="save()">Save image ↓</button></div></dialog>
+<script>
+let tab=0,r=0,s=0,f=0,d=60,a=.61,t=.49,z=1,address='Sample property',ctx=view.getContext('2d')
+const roofs=['Slate grey','Terracotta','Sky glass'],shades=['No shades','Linen roller','Sage pleated'],frames=['Chalk white','Anthracite','Oak'],fc=['#fcfaf2','#384349','#b58658'],rc=['#485663','#b65e40','#94becb'],sc=['#c4dce0','#e2cfad','#8fa58b']
+window.eavesReady=()=>{};let mode='sample',map,point,googleLib,parts=[],placed=false,epoch=0,photo,marks=[[],[]],target=0
+const fit=document.getElementById('fit'),holder=document.getElementById('map'),notice=document.getElementById('msg')
+function statusMsg(x){notice.textContent=x}
+function resetMode(m){
+ if(map)map.remove();map=null;parts=[];holder.replaceChildren();placed=false;mode=m
+ document.body.classList.toggle('mapped',m==='osm'||m==='google');fit.hidden=holder.hidden=!document.body.classList.contains('mapped');photoTools.hidden=m!=='photo'
+ document.querySelector('.badge').textContent=m==='photo'?'Your photo · 2D':'◇　Sample property · 3D'
+ document.querySelector('.hint').hidden=document.querySelector('.bar').hidden=m==='photo'
+ document.querySelector('.bar').style.display=m==='photo'?'none':'flex'
+}
+function sample(){epoch++;go.disabled=false;resetMode('sample');address='Sample property';statusMsg('Exploring the sample conservatory.');draw()}
+function loadJS(url){return new Promise((ok,fail)=>{let a=document.createElement('script');a.src=url;a.onload=ok;a.onerror=fail;document.head.append(a);setTimeout(()=>fail(Error('Network timeout')),15000)})}
+async function json(url){let res=await fetch(url,{signal:AbortSignal.timeout(10000)});if(!res.ok)throw Error('Lookup failed');return res.json()}
+lookup.onsubmit=async e=>{
+ e.preventDefault();let code=pc.value.toUpperCase().replace(/\s/g,''),streetName=street.value.trim()
+ if(!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(code)||!streetName)return statusMsg('Check the UK postcode and street address.')
+ let id=++epoch;go.disabled=true;resetMode('sample');address='Sample property';draw();statusMsg('Locating your address…')
+ try{
+ let name=streetName+', '+code.slice(0,-3)+' '+code.slice(-3),lat,lng,label
+ if(key.value.trim()){
+ if(!window.google?.maps?.importLibrary)await loadJS('https://maps.googleapis.com/maps/api/js?v=weekly&key='+encodeURIComponent(key.value.trim())+'&libraries=maps3d,geocoding&callback=eavesReady')
+ const {Geocoder}=await google.maps.importLibrary('geocoding');googleLib=await google.maps.importLibrary('maps3d')
+ let {results}=await new Geocoder().geocode({address:name,componentRestrictions:{country:'GB',postalCode:code}})
+ if(id!==epoch)return
+ let result=results[0];lat=result.geometry.location.lat();lng=result.geometry.location.lng()
+ resetMode('google');address=name;map=new googleLib.Map3DElement({center:{lat,lng,altitude:1},range:65,tilt:30,heading:0,mode:'HYBRID'});map.style.cssText='width:100%;height:100%';holder.append(map)
+ map.addEventListener('gmp-click',e=>{if(e.position)place(e.position.lng,e.position.lat)})
+ statusMsg('Google match · '+result.formatted_address+' — check the building and click the conservatory centre. 3D detail depends on coverage.')
+ }else{
+ let data=(await json('https://api.postcodes.io/postcodes/'+code)).result;lat=data.latitude;lng=data.longitude;label='Postcode centre only · '+data.postcode
+ try{let hits=(await json('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(name+', UK')+'&lat='+lat+'&lon='+lng)).features
+ let hit=hits.find(h=>{let p=h.properties;return p.postcode?.replace(/\s/g,'').toUpperCase()===code&&p.housenumber&&streetName.toLowerCase().split(' ')[0]===p.housenumber.toLowerCase()&&p.street&&streetName.toLowerCase().includes(p.street.toLowerCase())})
+ if(hit){[lng,lat]=hit.geometry.coordinates;label='Possible address match · '+name}}catch{}
+ if(!window.maplibregl)await loadJS('https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js')
+ if(id!==epoch)return
+ resetMode('osm');address=name;map=new maplibregl.Map({container:holder,style:'https://tiles.openfreemap.org/styles/positron',center:[lng,lat],zoom:18.5,maxZoom:22,pitch:40,maxPitch:75})
+ let active=map;map.addControl(new maplibregl.NavigationControl());map.addControl(new maplibregl.ScaleControl({unit:'metric'}))
+ map.on('load',()=>{if(active!==map)return
+ let style=map.getStyle(),src=Object.keys(style.sources).find(k=>style.sources[k].type==='vector')
+ for(let l of style.layers)if(l.type==='fill-extrusion')map.setLayoutProperty(l.id,'visibility','none')
+ if(src)map.addLayer({id:'homes',type:'fill-extrusion',source:src,'source-layer':'building',paint:{'fill-extrusion-color':'#b0bcb7','fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-opacity':.72}})
+ map.addSource('design',{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ map.addLayer({id:'products',source:'design',type:'fill-extrusion',paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height'],'fill-extrusion-color':['get','color']}})
+ map.on('click',e=>place(e.lngLat.lng,e.lngLat.lat));statusMsg(label+' — confirm the correct building and click the centre of the conservatory.')})
+ statusMsg(label+' · Loading estimated 3D building outlines…')
+ setTimeout(()=>{if(active===map&&!map.getSource('design'))statusMsg('Map unavailable. Try a local photo or the sample model.')},18000)
+ }
+ if(id===epoch){fitText.textContent='Click the conservatory centre on the map to place your design.';holder.scrollIntoView({block:'center'})}
+ }catch(err){if(id===epoch){resetMode('sample');address='Sample property';draw();statusMsg('Could not load the home. Check the postcode, network or Google key. Showing the sample. You can also use your own photo.')}}finally{if(id===epoch)go.disabled=false}
+}
+function place(lng,lat){point={lng,lat};placed=true;fitText.textContent='Design placed. Click again to reposition. Adjust dimensions to match your conservatory.';if(mode==='osm')map.easeTo({center:[lng,lat],zoom:20.4,pitch:52});else{map.center={lng,lat,altitude:2};map.range=26;map.tilt=52}renderMap()}
+function renderMap(){
+ for(let input of fit.querySelectorAll('input'))input.previousElementSibling.textContent=input.value
+ if(!placed||!map)return
+ let w=+spanW.value/2,l=+depth.value/2,angle=+rot.value*Math.PI/180,h=+heightM.value,cs=Math.cos(angle),sn=Math.sin(angle)
+ function ll(x,y){return [point.lng+(x*cs-y*sn)/(111320*Math.cos(point.lat*Math.PI/180)),point.lat+(x*sn+y*cs)/111320]}
+ let features=[];parts.forEach(x=>x.remove());parts=[]
+ function box(x,y,X,Y,b,H,color){
+ let q=[ll(x,y),ll(X,y),ll(X,Y),ll(x,Y)]
+ if(mode==='osm'){features.push({type:'Feature',geometry:{type:'Polygon',coordinates:[[...q,q[0]]]},properties:{base:b,height:H,color}});return}
+ let poly=new googleLib.Polygon3DElement({altitudeMode:'RELATIVE_TO_GROUND',fillColor:color+'ef',strokeColor:color,strokeWidth:1,drawsOccludedSegments:false})
+ let coords=q.map(([lng,lat])=>({lat,lng,altitude:H}));if(H-b>.25){let axis=X-x>Y-y?[0,1,1,0]:[0,3,3,0];coords=axis.map((j,k)=>({...coords[j],altitude:k<2?b:H}))}
+ if('outerCoordinates' in poly)poly.outerCoordinates=coords;else poly.path=coords;map.append(poly);parts.push(poly)
+ }
+ let drop=s?Number(d)/100:0
+ for(let i=0;i<4;i++){
+ let horizontal=i%2===0,m=horizontal?w:l,n=(horizontal?l:w)*(i<2?1:-1)
+ function strip(x,X,b,H,c){if(H<=b)return;horizontal?box(x,n,X,n+.05,b,H,c):box(n,x,n+.05,X,b,H,c)}
+ for(let j=0;j<5;j++){let x=-m+2*m*j/5,X=x+2*m/5;strip(x,X,.1,h*(1-drop),'#91adb5');strip(x,X,h*(1-drop),h,sc[s]);strip(x,x+.065,0,h,fc[f])}
+ }
+ let steps=r===2?1:10
+ for(let j=0;j<steps;j++){let u=j/steps*.9;box(-w*(1-u*.7),-l*(1-u),w*(1-u*.7),l*(1-u),h+j*.09,h+.1+j*.09,rc[r])}
+ if(mode==='osm')map.getSource('design').setData({type:'FeatureCollection',features})
+}
+function orbit(v){if(mode==='osm')map.rotateTo(map.getBearing()+v);else map.heading=(map.heading+v+360)%360}
+function tiltMap(v){if(mode==='osm')map.setPitch(Math.min(75,Math.max(0,map.getPitch()+v)));else map.tilt=Math.min(80,Math.max(0,map.tilt+v))}
+file.onchange=async()=>{let blob=file.files[0];if(!blob)return;let img=new Image();img.src=URL.createObjectURL(blob);try{await img.decode();epoch++;go.disabled=false;photo=img;resetMode('photo');marks=[[],[]];target=0;address=street.value.trim()||'Local photo';draw();statusMsg('Photo stays on this device. Mark four corners in order around the roof, then mark a window.')}catch{statusMsg('Choose a JPEG or PNG image.')}finally{URL.revokeObjectURL(img.src);file.value=''}}
+function drawPhoto(){
+ let W=view.width=view.clientWidth*2,H=view.height=view.clientHeight*2,k=Math.min(W/photo.width,H/photo.height),w=photo.width*k,h=photo.height*k,x=(W-w)/2,y=(H-h)/2
+ ctx.drawImage(photo,x,y,w,h)
+ view.onpointerdown=e=>{let u=(e.offsetX*2-x)/w,v=(e.offsetY*2-y)/h;if(u<0||u>1||v<0||v>1)return;if(marks[target].length===4)marks[target]=[];marks[target].push([u,v]);draw()}
+ for(let j=0;j<2;j++){
+ let pts=marks[j].map(([u,v])=>[x+u*w,y+v*h]);if(!pts.length)continue
+ if(pts.length===4&&j&&s)for(let i=2;i<4;i++)pts[i]=pts[i].map((v,b)=>pts[3-i][b]+d/100*(v-pts[3-i][b]))
+ ctx.beginPath();pts.forEach(p=>ctx.lineTo(...p));ctx.lineWidth=5;ctx.strokeStyle=pts.length===4?fc[f]:'#ffcc55'
+ if(pts.length===4){ctx.closePath();ctx.fillStyle=j?(s?sc[s]+'da':'transparent'):rc[r]+'b5';ctx.fill()}ctx.stroke()
+ if(pts.length<4)for(let p of pts){ctx.beginPath();ctx.arc(...p,8,0,7);ctx.fillStyle='#ffcc55';ctx.fill()}
+ }
+ instructions.textContent=(target?'Window':'Roof')+' · '+marks[target].length+'/4 corners. Start top left, then top right, bottom right, bottom left.'
+}
+function panel(){rt.className=tab?'':'on';st.className=tab?'on':''
+options.innerHTML='<b>Choose your '+(tab?'shades':'roof')+'</b>'+(tab?shades:roofs).map((n,j)=>'<button class="card '+(j===(tab?s:r)?'on':'')+'" onclick="'+(tab?'s':'r')+'='+j+';panel()"><i style="--c:'+(tab?sc:rc)[j]+';'+(tab?'background:repeating-linear-gradient(#fff2 0 2px,transparent 3px 6px),var(--c)':j==2?'background:linear-gradient(130deg,#aed4de,white,#8cb3c2)':'')+'"></i><span>'+n+'<small>'+(tab?['Unobstructed view','Soft woven fabric','Textured folds']:['Flat composite tiles','Warm clay finish','Glazed roof panels'])[j]+'</small></span></button>').join('')+(tab&&s?'<label>Shade drop · <span id=percent>'+d+'%</span></label><input type=range value='+d+' oninput="d=+this.value;percent.textContent=d+\'%\';draw()">':'')+'<b>Frame finish　<span style="font-weight:400">'+frames[f]+'</span></b>'+fc.map((c,j)=>'<button title="'+frames[j]+'" class="dot '+(j==f?'on':'')+'" style="background:'+c+'" onclick="f='+j+';panel()"></button>').join('');draw()}
+function info(){return [address+' · '+({sample:'Sample model',photo:'Photo mock-up',osm:'Estimated building model',google:'Google map'})[mode],'Roof — '+roofs[r],'Shades — '+shades[s]+(s?' ('+d+'%)':''),'Frames — '+frames[f]]}
+function review(){if(map&&!placed){fitText.textContent='Select the conservatory centre first.';fit.scrollIntoView();return}
+previewPic.hidden=!!map;document.querySelector('#summary .primary').hidden=!!map;if(!map)save(false);details.textContent=info().join('\n\n')+(map?'\n\n'+spanW.value+' × '+depth.value+' m · Eaves '+heightM.value+' m · '+rot.value+'°':'');summary.showModal()}
+function save(download=true){let c=document.createElement('canvas');c.width=view.width;c.height=view.height+210;let g=c.getContext('2d');g.fillStyle='#eef1ea';g.fillRect(0,0,c.width,c.height);g.drawImage(view,0,0);g.fillStyle='#163c32';g.font='24px Arial';info().forEach((l,j)=>g.fillText(l,30,view.height+42+j*40,c.width-60));let link=document.createElement('a');link.download='Eaves-design.png';link.href=c.toDataURL();previewPic.src=link.href;if(download)link.click()}
+function move(x,y){a+=x;t=Math.min(1.52,Math.max(.04,t+y));draw()}function zoom(v){z=Math.min(2.6,Math.max(.6,z*v));draw()}
+const dragModel=e=>{view.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;view.onpointermove=q=>{move((q.clientX-x)*.009,(q.clientY-y)*.008);x=q.clientX;y=q.clientY}}
+view.onlostpointercapture=()=>view.onpointermove=null
+view.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))}
+function draw(){
+if(mode==='photo')return drawPhoto()
+view.onpointerdown=dragModel
+if(map)return renderMap()
+
+let W=view.width=view.clientWidth*2,H=view.height=view.clientHeight*2,C=Math.cos(a),S=Math.sin(a),T=Math.sin(t),U=Math.cos(t),k=Math.min(W/8.6,H/8.6)*z,g=ctx,F=fc[f];g.lineJoin="round"
+function P([x,y,h]){return [W/2+k*(x*C-y*S),H*.46+k*((x*S+y*C)*T-(h-1.45)*U)]}
+function poly(points,c,line,w=.012){g.beginPath();points.forEach(p=>g.lineTo(...P(p)));g.closePath();if(c){g.fillStyle=c;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=k*w;g.stroke()}}
+function rect(x,y,w,l,h,c,line){poly([[x,y,h],[x+w,y,h],[x+w,y+l,h],[x,y+l,h]],c,line)}
+g.shadowColor='#25392844';g.shadowBlur=k*.38;g.shadowOffsetY=k*.18;rect(-3.22,-2.52,6.44,5.04,0,'#b6b4a7');g.shadowColor='transparent'
+for(let i=0;i<8;i++)for(let j=0;j<7;j++)rect(-3.2+i*.8,-2.5+j*.714,.786,.7,0,['#d6d2c6','#dddacf','#d9d5c9'][(i*7+j*5)%3])
+poly([[-2.5,-1.8,0],[2.5,-1.8,0],[3.18,-1,0],[3.18,2.46,0],[-1.85,2.46,0]],'#202d3355')
+for(let side=0;side<4;side++){
+let X=[0,1,0,-1][side],Y=[1,0,-1,0][side],light=X*S+Y*C;if(light<0)continue
+let L=X?1.8:2.5,B=X?2.5:1.8,N=X?4:6,m=2*L/N
+function p(u,h){return [X*B+Y*u,Y*B-X*u,h]}
+function wall(l,b,w,h,c,line){poly([p(l,b),p(l+w,b),p(l+w,b+h),p(l,b+h)],c,line)}
+wall(-L,0,2*L,2.42,F,'#58605e')
+for(let j=0;j<N;j++){let l=-L+j*m+.05,w=m-.1,door=!X&&j>=2&&j<=3,b=door?.11:.49
+if(!door)for(let h=0;h<4;h++)for(let q=0;q<3;q++)wall(l-.05+q*m/3,h*.1,m/3-.012,.09,['#a77359','#bb8768','#98624b'][(h+j+q)%3])
+let grad=g.createLinearGradient(...P(p(l,2.3)),...P(p(l,b)));['#a2bec6','#d3e0dc','#738982','#405454'].forEach((c,i)=>grad.addColorStop(i/3,c))
+wall(l,b,w,2.29-b,grad,'#394d50')
+poly([p(l,b),p(l+w,1.56),p(l+w,2.15),p(l,b+.55)],'#ffffff28')
+if(s){let drop=(2.29-b)*d/100;wall(l,2.29-drop,w,drop,sc[s]);for(let v=.03;v<drop;v+=s==2?.055:.022)wall(l,2.29-v,w,.012,s==2?'#40554055':'#ffffff22')}
+wall(l,1.87,w,.063,F);if(door)wall(j==2?l+w-.09:l+.05,.87,.045,.24,'#273432')
+}
+wall(-L,2.32,L*2,.1,'#0004');if(X)wall(-L,0,L*2,2.42,'#1a283632')
+B+=.09;L+=.09;wall(-L,2.4,L*2,.14,F,'#596361')
+}
+for(let i=0;i<4;i++){
+let X=[0,1,0,-1][i],Y=[1,0,-1,0][i],L=X?1.89:2.59,B=X?2.59:1.89
+if((X*S+Y*C)*U*1.06+T*1.89<=0)continue
+function R(u,v){return [X*(B-v*1.89)+Y*u,Y*(B-v*1.89)-X*u,2.54+v*1.06]}
+let shape=[R(-L,0),R(L,0),R(L-1.89,1),R(1.89-L,1)]
+poly(shape,rc[r]);g.save();g.clip()
+if(r==2){for(let u=-3;u<3;u+=.75){poly([R(u,0),R(u+.7,0),R(u+.7,1),R(u,1)],'#ffffff42',F,.035);poly([R(u,.2),R(u+.7,.54),R(u+.7,.7),R(u,.36)],'#fff5')}}
+else for(let j=0;j<12;j++)for(let q=-9;q<9;q++){let u=(q+j%2*.5)*.34,v=j/12;poly([R(u,v),R(u+.34,v),R(u+.34,v+.083),R(u,v+.083)],['#fff1','#0001','#ffffff08'][(j*5+q+9)%3],'#101b214d',.009);poly([R(u,v),R(u+.34,v)],null,'#1117',.018)}
+poly(shape,['#fff1','#00132e38','#0002','#fff2'][i]);g.restore();poly(shape,null,r==2?F:'#303b42',.055)
+}}
+onresize=draw;panel()
+</script></html>

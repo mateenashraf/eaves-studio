@@ -42,7 +42,7 @@ function openStreetView(){
 function streetExample(){svLat.value=40.7580;svLng.value=-73.9855;streetContext.textContent='Public example · Times Square, New York';streetLinks();findStreetPhotos()}
 streetSearch.onsubmit=e=>{e.preventDefault();findStreetPhotos()};
 function photoDistance(a,b){let rad=Math.PI/180;let x=(b.lng-a.lng)*Math.cos((a.lat+b.lat)*rad/2),y=b.lat-a.lat;return Math.hypot(x,y)*111195}
-function imageURL(p){let url=p.fileurlProc||p.fileurlLTh||p.fileurl||p.fileurlTh;try{let u=new URL(url);return u.protocol==='https:'?u.href:null}catch{return null}}
+function imageURL(p){let url=p.imageProcUrl||p.imageLThUrl||p.imageThUrl||p.imageUrl||p.fileurlProc||p.fileurlLTh||p.fileurl||p.fileurlTh; if(url&&/^https:\/\/storage\d+\.openstreetcam\.org\//.test(url))url='https://cdn.kartaview.org/pr:sharp/'+btoa(url).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');try{let u=new URL(url);return u.protocol==='https:'?u.href:null}catch{return null}}
 async function findStreetPhotos(){
  let loc=streetLinks();if(!loc){streetStatus.textContent='Enter valid coordinates.';return}
  let rid=++streetRequest;streetQuery=loc;streetPhoto.hidden=true;streetStatus.textContent='Searching KartaView public photography…';

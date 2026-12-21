@@ -7,11 +7,15 @@
 #find{margin:24px 4% 0;background:white;padding:18px 22px;border-radius:16px;border:1px solid #dde3db}#find form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}#find label{margin:0;flex:1;min-width:125px;font-size:13px}#find input{margin-top:6px;font-size:16px}#find small{margin-top:9px}#map{position:absolute;inset:0}#map>*:first-child{height:100%}#fit{background:#edf2e9;padding:12px;border-radius:12px;margin-bottom:16px}#fit label{margin:7px 0;font-size:13px}#fit input{padding:0}#fit button{padding:8px}#msg{font-weight:bold;color:#205542}#map canvas{position:absolute}#map .maplibregl-ctrl button{padding:0}#map .maplibregl-ctrl-attrib{font-size:11px}#map[hidden],#fit[hidden],.mapped section>:not(#map){display:none}.mapped section{min-height:580px;max-height:760px;position:sticky;top:10px}#pc{text-transform:uppercase}#find details{font-size:13px;margin-top:8px}#find summary{cursor:pointer}#key{max-width:480px}#photoTools{margin-bottom:15px}#photoTools button{padding:8px}#file{display:none}@media(max-width:800px){.mapped section{position:relative;min-height:400px;top:0}#find{padding:14px;margin:14px}#find form button{flex:1;white-space:nowrap}}
 </style>
 <div id=find><form id=lookup><label>Market<select id=market onchange="marketChange()" style="display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #d6dcd6;border-radius:10px;background:white;font:inherit;color:inherit"><option value=GB>United Kingdom</option><option value=NL>Netherlands</option><option value=FI>Finland / Helsinki</option><option value=AE>UAE / Dubai</option><option value=PK>Pakistan</option><option value=CH>Switzerland</option><option value=DE>Germany</option><option value=FR>France</option><option value=US>United States</option><option value=XX>Other country / GPS</option></select></label><label><span id=pcLabel>UK postcode</span><input id=pc autocomplete=postal-code placeholder="SN1 1AA" maxlength=80></label><label style="flex:2"><span id=streetLabel>House number and street</span><input id=street autocomplete=street-address maxlength=180 placeholder="12 High Street"></label><button class=primary id=go>Find my home →</button><button type=button onclick="sample()">Sample model</button></form>
-<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type=button onclick="preset()">Explore market demo</button><button type=button onclick="document.getElementById('file').click()">Upload property photo</button><button type=button onclick="document.getElementById('dataBox').showModal()">Open data & coverage</button></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type=button onclick="preset()">Explore market demo</button><button type=button onclick="document.getElementById('file').click()">Upload property photo</button><button type=button onclick="document.getElementById('dataBox').showModal()">Open data & coverage</button><button type="button" class="primary" onclick="openStreetView()">Street view ↗</button></div>
 <small id=privacy>Address is sent to the selected open geocoder (Postcodes.io, PDOK or Photon). OpenFreeMap supplies 3D map footprints; OpenStreetMap public tiles are used for low-volume 2D fallback. Use a public example for testing.</small>
 <div id=nlTools hidden style="margin-top:10px;background:#edf2e9;padding:12px;border-radius:10px"><b style="margin:0 0 5px">Netherlands · 3DBAG roof geometry</b><small>Enter a BAG building ID to load its measured 3D geometry. You can also load the public documentation example.</small><div class=row><input id=bagID placeholder="16-digit BAG building ID" maxlength=37><button onclick="loadBag()">Load 3D building</button><button onclick="bagID.value='1655100000500568';loadBag()">Example</button></div><small>API unavailable? <button type=button onclick="cityImport.click()">Import CityJSON file</button><input id=cityImport type=file accept=".json,.city.json" hidden></small></div>
 <small id=msg role=status>Enter your address above or explore the sample below.</small></div>
-<dialog id=dataBox style="width:min(620px,95%);max-height:85vh;overflow:auto"><h2>Open data options</h2><p>OpenStreetMap geometry is available in all markets subject to local coverage. The Dutch 3DBAG model can be rendered and recoloured here. Other sources below are external explorers or downloads, pending integration.</p><div id=dataLinks></div><small>Data licensing, coverage and survey accuracy vary. Product concepts are illustrative; measurements must be surveyed before installation. Public endpoints may have limits or be unavailable.</small><button class="primary wide" onclick="dataBox.close()">Back to design</button></dialog><link rel=stylesheet href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"><main><section><div id=map hidden></div><canvas id="view" aria-label="Interactive 3D conservatory"></canvas><div class=badge>◇　Sample property · 3D</div><small class=hint>Drag to rotate & tilt　·　Scroll to zoom</small>
+<dialog id=streetBox style="width:min(940px,96%);max-height:92vh;overflow:auto"><div class=row><h2 style="margin:0">Street-level imagery</h2><button onclick="streetBox.close()">Close</button></div><p id=streetContext style="margin:12px 0"></p>
+<form id=streetSearch style="display:flex;align-items:end;gap:10px;flex-wrap:wrap"><label style="flex:1;margin:0">Latitude<input id=svLat type=number step=any min=-90 max=90 required placeholder="51.5034"></label><label style="flex:1;margin:0">Longitude<input id=svLng type=number step=any min=-180 max=180 required placeholder="-0.1276"></label><button type=submit class=primary>Find street photos</button><button type=button onclick="streetExample()">Try public example</button></form>
+<div class=row style="justify-content:flex-start;flex-wrap:wrap;margin-top:14px"><a id=googleStreet target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 16px;background:#164c3c;color:white;text-decoration:none;border-radius:10px" hidden>Open Google Street View ↗</a><a id=mapillaryStreet target="_blank" rel="noopener noreferrer" hidden>Open Mapillary ↗</a></div><small>These links open separate imagery services using the selected map coordinates. Google Street View opens a 360° panorama when available. KartaView lookup sends coordinates to its public service.</small>
+<p id=streetStatus role=status style="font-weight:bold"></p><div id=streetPhoto hidden><img id=svImg alt="Street-level photograph near the selected location" referrerpolicy=no-referrer style="width:100%;height:min(48vh,420px);background:#edf0ea;object-fit:contain;border-radius:10px"><div class=row><button onclick="streetStep(-1)">← Previous photo</button><small id=svCounter></small><button onclick="streetStep(1)">Next photo →</button></div><p id=svCredit style="font-size:13px"></p><a id=svSource target="_blank" rel="noopener noreferrer">Original photograph ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div>
+<small>Photographs may be outdated or face away from the property. Coverage differs by location. Street imagery is for reference; roof and shade changes remain in the separate design viewer.</small></dialog><dialog id=dataBox style="width:min(620px,95%);max-height:85vh;overflow:auto"><h2>Open data options</h2><p>OpenStreetMap geometry is available in all markets subject to local coverage. The Dutch 3DBAG model can be rendered and recoloured here. Other sources below are external explorers or downloads, pending integration.</p><div id=dataLinks></div><small>Data licensing, coverage and survey accuracy vary. Product concepts are illustrative; measurements must be surveyed before installation. Public endpoints may have limits or be unavailable.</small><button class="primary wide" onclick="dataBox.close()">Back to design</button></dialog><link rel=stylesheet href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"><main><section><div id=map hidden></div><canvas id="view" aria-label="Interactive 3D conservatory"></canvas><div class=badge>◇　Sample property · 3D</div><small class=hint>Drag to rotate & tilt　·　Scroll to zoom</small>
 <div class=bar><button title="Rotate left" onclick="move(-.32,0)">←</button><button title="Rotate right" onclick="move(.32,0)">→</button><button title="View from above" onclick="move(0,.2)">↑</button><button title="Lower camera" onclick="move(0,-.2)">↓</button><button title="Zoom out" onclick="zoom(.88)">−</button><button title="Zoom in" onclick="zoom(1.14)">+</button><button title="Reset camera" onclick="a=.61;t=.49;z=1;draw()">↺</button></div></section>
 <aside><em>IDML FX LTD · PROPERTY STUDIO</em><h1>Design your space</h1><div id=fit hidden oninput="renderMap()"><button id=buildingToggle hidden onclick="buildings(!flat)">Show 3D buildings</button><small id=fitText></small><div class=row><button onclick="orbit(-30)">↶ Left</button><button onclick="orbit(30)">Right ↷</button><button onclick="tiltMap(-15)">Top</button><button onclick="tiltMap(15)">Side</button></div><label>Width (m) · <span>5</span><input type=range id=spanW min=1 max=12 step=0.1 value=5></label><label>Depth (m) · <span>3.6</span><input type=range id=depth min=1 max=10 step=0.1 value=3.6></label><label>Eaves height (m) · <span>2.5</span><input type=range id=heightM min=1.8 max=9 step=0.1 value=2.5></label><label>Rotation (°) · <span>0</span><input type=range id=rot min=0 max=360 step=1 value=0></label><small>Illustrative placement only. Building heights may be estimated. Use a photo for surface detail.</small></div><div id=photoTools hidden><p id=instructions></p><button onclick="target=0;tab=0;panel()">Mark roof</button> <button onclick="target=1;tab=1;panel()">Mark window</button> <button onclick="marks[target].pop();draw()">Undo</button></div><div id=bagTools hidden><small>3DBAG LoD geometry · CC BY 4.0 · select a roof face by clicking it, or apply to all roof faces. Windows are not modeled.</small><button onclick="roofFace=-1;draw()">Apply finish to all roofs</button><button onclick="sample()">Return to sample</button></div><nav><button id=rt onclick="tab=0;panel()">Roof styles</button><button id=st onclick="tab=1;panel()">Window shades</button></nav><div id=options></div><hr><button class="primary wide" onclick="review()">Review design　 →</button><small style="text-align:center;margin-top:10px">Illustrative products · Client prototype</small></aside></main>
 <dialog id=summary><h2>Your design</h2><img id="previewPic" style="width:100%" alt="Design preview"><p id=details style="white-space:pre-line"></p><div class=row><button onclick="summary.close()">Keep editing</button><button class=primary onclick="save()">Save image ↓</button></div></dialog>
@@ -19,6 +23,47 @@
 let tab=0,r=0,s=0,f=0,d=60,a=.61,t=.49,z=1,address='Sample property',ctx=view.getContext('2d')
 const roofs=['Slate grey','Terracotta','Sky glass'],shades=['No shades','Linen roller','Sage pleated'],frames=['Chalk white','Anthracite','Oak'],fc=['#fcfaf2','#384349','#b58658'],rc=['#485663','#b65e40','#94becb'],sc=['#c4dce0','#e2cfad','#8fa58b']
 window.eavesReady=()=>{};let mode='sample',map,point,googleLib,parts=[],placed=false,epoch=0,photo,marks=[[],[]],target=0
+
+let streetPoint=null,streetResults=[],streetIndex=0,streetRequest=0,streetQuery=null;
+function streetLinks(){
+ let lat=Number(svLat.value),lng=Number(svLng.value),ok=svLat.value.trim()&&svLng.value.trim()&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
+ googleStreet.hidden=mapillaryStreet.hidden=!ok;
+ googleStreet.style.display=ok?'inline-block':'none';mapillaryStreet.style.display=ok?'inline-block':'none';
+ if(ok){googleStreet.href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(lat+','+lng);mapillaryStreet.href='https://www.mapillary.com/app/?lat='+lat+'&lng='+lng+'&z=17'}
+ return ok?{lat,lng}:null;
+}
+svLat.oninput=svLng.oninput=()=>{streetRequest++;streetResults=[];streetPhoto.hidden=true;streetLinks();streetStatus.textContent='Select Find street photos to search these coordinates.'};
+function openStreetView(){
+ streetRequest++;streetResults=[];streetPhoto.hidden=true;streetStatus.textContent='';
+ if(streetPoint){svLat.value=streetPoint.lat.toFixed(6);svLng.value=streetPoint.lng.toFixed(6);streetContext.textContent=streetPoint.label+' · verify the street faces the correct property.'}
+ else {svLat.value=svLng.value='';streetContext.textContent='Find a property or choose a map position first. You can also enter coordinates or try the public example.'}
+ streetLinks();streetBox.showModal()
+}
+function streetExample(){svLat.value=40.7580;svLng.value=-73.9855;streetContext.textContent='Public example · Times Square, New York';streetLinks();findStreetPhotos()}
+streetSearch.onsubmit=e=>{e.preventDefault();findStreetPhotos()};
+function photoDistance(a,b){let rad=Math.PI/180;let x=(b.lng-a.lng)*Math.cos((a.lat+b.lat)*rad/2),y=b.lat-a.lat;return Math.hypot(x,y)*111195}
+function imageURL(p){let url=p.fileurlProc||p.fileurlLTh||p.fileurl||p.fileurlTh;try{let u=new URL(url);return u.protocol==='https:'?u.href:null}catch{return null}}
+async function findStreetPhotos(){
+ let loc=streetLinks();if(!loc){streetStatus.textContent='Enter valid coordinates.';return}
+ let rid=++streetRequest;streetQuery=loc;streetPhoto.hidden=true;streetStatus.textContent='Searching KartaView public photography…';
+ try{let payload=await json('https://api.kartaview.org/2.0/photo/?lat='+loc.lat+'&lng='+loc.lng+'&zoomLevel=17&radius=500&itemsPerPage=30&join=sequence');if(rid!==streetRequest)return;
+ let list=payload.result?.data??payload.data??payload.result??[];if(!Array.isArray(list))list=list.photos||[];
+ streetResults=list.map(p=>({...p,url:imageURL(p),distance:photoDistance(loc,{lat:Number(p.lat),lng:Number(p.lng)})})).filter(p=>p.url&&Number.isFinite(p.distance)&&p.distance<=500).sort((a,b)=>a.distance-b.distance).slice(0,20);
+ if(!streetResults.length){streetStatus.textContent='No usable photos found within 500 metres. Try Google Street View or Mapillary, or upload a property photo.';return}
+ streetIndex=0;streetRender()
+ }catch(e){if(rid===streetRequest)streetStatus.textContent='KartaView could not be reached. Try the Google Street View or Mapillary links above.'}
+}
+function streetRender(){
+ let p=streetResults[streetIndex];if(!p)return;
+ streetPhoto.hidden=false;svImg.src=p.url;svImg.onerror=()=>{streetStatus.textContent='This photo could not load. Use Next photo or open Original photograph.'};
+ svCounter.textContent=(streetIndex+1)+' / '+streetResults.length;
+ streetStatus.textContent='Nearby real photograph · '+Math.round(p.distance)+' m from selected coordinates';
+ let author=p.username||p.userName||p.sequence?.username||p.user?.username||p.sequence?.userName||'KartaView contributor';
+ svCredit.textContent=author+' · KartaView · '+(p.shotDate?String(p.shotDate).slice(0,10):'capture date unavailable')+' · unmodified photo · CC BY-SA 4.0';
+ svSource.href=p.url;
+}
+function streetStep(delta){streetIndex=(streetIndex+delta+streetResults.length)%streetResults.length;streetRender()}
+
 const fit=document.getElementById('fit'),holder=document.getElementById('map'),notice=document.getElementById('msg')
 function statusMsg(x){notice.textContent=x}
 function resetMode(m){
@@ -28,7 +73,7 @@ function resetMode(m){
  document.querySelector('.hint').hidden=document.querySelector('.bar').hidden=m==='photo'
  document.querySelector('.bar').style.display=(m==='sample'||m==='bag')?'flex':'none'
 }
-function sample(){epoch++;go.disabled=false;resetMode('sample');address='Sample property';statusMsg('Exploring the sample conservatory.');draw()}
+function sample(){streetPoint=null;epoch++;go.disabled=false;resetMode('sample');address='Sample property';statusMsg('Exploring the sample conservatory.');draw()}
 function loadJS(url){return new Promise((ok,fail)=>{let a=document.createElement('script');a.src=url;a.onload=ok;a.onerror=fail;document.head.append(a);setTimeout(()=>fail(Error('Network timeout')),15000)})}
 async function json(url){let res=await fetch(url,{signal:AbortSignal.timeout(10000)});if(!res.ok)throw Error('Lookup failed');return res.json()}
 
@@ -56,7 +101,7 @@ lookup.onsubmit=async e=>{
  await showMap(lat,lng,name,label,id);
  }catch(err){if(id===epoch){resetMode('sample');address='Sample property';draw();statusMsg('Location unavailable. Try a more specific address, decimal latitude/longitude, a market demo or your own photo.')}}finally{if(id===epoch)go.disabled=false}
 }
-async function showMap(lat,lng,name,label,id){try{await show3DMap(lat,lng,name,label,id)}catch(e){if(id===epoch)await show2DMap(lat,lng,name,label,id)}}
+async function showMap(lat,lng,name,label,id){if(id===epoch)streetPoint={lat,lng,label:label+' · approximate until confirmed'};try{await show3DMap(lat,lng,name,label,id)}catch(e){if(id===epoch)await show2DMap(lat,lng,name,label,id)}}
 async function show3DMap(lat,lng,name,label,id){
  if(!window.maplibregl)await loadJS('https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js');
  if(id!==epoch)return;
@@ -108,7 +153,7 @@ function cityFaces(payload){
 async function loadBag(){
  let raw=bagID.value.trim().replace(/^NL\.IMBAG\.Pand\./i,'');if(!/^\d{16}$/.test(raw))return statusMsg('Enter a 16-digit BAG building ID.');
  let id=++epoch;go.disabled=true;statusMsg('Retrieving 3DBAG building geometry…');
- try{let payload=await json('https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.'+raw);let faces=cityFaces(payload);if(id!==epoch)return;bagFaces=faces;roofFace=-1;bagLabel='BAG '+raw;resetMode('bag');address=bagLabel;a=.61;t=.49;z=1;tab=0;panel();statusMsg('3DBAG geometry loaded · '+faces.length+' surfaces. Select roof material or click a roof face. Confirm that this building is the intended property.')}
+ try{let payload=await json('https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.'+raw);let faces=cityFaces(payload);if(id!==epoch)return;streetPoint=null;bagFaces=faces;roofFace=-1;bagLabel='BAG '+raw;resetMode('bag');address=bagLabel;a=.61;t=.49;z=1;tab=0;panel();statusMsg('3DBAG geometry loaded · '+faces.length+' surfaces. Select roof material or click a roof face. Confirm that this building is the intended property.')}
  catch(e){if(id===epoch)statusMsg('3DBAG model unavailable: '+e.message+'. Try the official viewer in Open data & coverage or an address map.')}
  finally{if(id===epoch)go.disabled=false}
 }
@@ -128,7 +173,7 @@ function bagPick(e){let x=e.offsetX*2,y=e.offsetY*2;for(let {i,f,pts} of [...pro
 
 let flat=false
 function buildings(value){flat=value;if(map.getLayer('homes'))map.setPaintProperty('homes','fill-extrusion-height',value ? 0.12 : ['coalesce',['get','render_height'],6]);buildingToggle.hidden=false;buildingToggle.textContent=value?'Show 3D buildings':'Flatten buildings'}
-function place(lng,lat){point={lng,lat};placed=true;fitText.textContent='Design placed. Click again to reposition. Adjust dimensions to match your conservatory.';if(mode==='leaf'){fitText.textContent='2D placement saved. Rotate the footprint using the rotation slider. Use your photo or sample model for 3D finishes.';map.setView([lat,lng],19);renderMap();return}if(mode==='osm'){buildings(true);map.easeTo({center:[lng,lat],zoom:20.4,pitch:52})}else{map.center={lng,lat,altitude:2};map.range=26;map.tilt=52}renderMap()}
+function place(lng,lat){streetPoint={lng,lat,label:'Selected map position'};point={lng,lat};placed=true;fitText.textContent='Design placed. Click again to reposition. Adjust dimensions to match your conservatory.';if(mode==='leaf'){fitText.textContent='2D placement saved. Rotate the footprint using the rotation slider. Use your photo or sample model for 3D finishes.';map.setView([lat,lng],19);renderMap();return}if(mode==='osm'){buildings(true);map.easeTo({center:[lng,lat],zoom:20.4,pitch:52})}else{map.center={lng,lat,altitude:2};map.range=26;map.tilt=52}renderMap()}
 function renderMap(){
  for(let input of fit.querySelectorAll('input'))input.previousElementSibling.textContent=input.value
  if(!placed||!map)return

@@ -8,7 +8,7 @@
 </style>
 <div id=find><form id=lookup><label>Market<select id=market onchange="marketChange()" style="display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #d6dcd6;border-radius:10px;background:white;font:inherit;color:inherit"><option value=GB>United Kingdom</option><option value=NL>Netherlands</option><option value=FI>Finland / Helsinki</option><option value=AE>UAE / Dubai</option><option value=PK>Pakistan</option><option value=CH>Switzerland</option><option value=DE>Germany</option><option value=FR>France</option><option value=US>United States</option><option value=XX>Other country / GPS</option></select></label><label><span id=pcLabel>UK postcode</span><input id=pc autocomplete=postal-code placeholder="SN1 1AA" maxlength=80></label><label style="flex:2"><span id=streetLabel>House number and street</span><input id=street autocomplete=street-address maxlength=180 placeholder="12 High Street"></label><button class=primary id=go>Find my home →</button><button type=button onclick="sample()">Sample model</button></form>
 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type=button onclick="preset()">Explore market demo</button><button type=button onclick="document.getElementById('file').click()">Upload property photo</button><button type=button onclick="document.getElementById('dataBox').showModal()">Open data & coverage</button></div>
-<small id=privacy>Address is sent to the selected open geocoder (Postcodes.io, PDOK or Photon). OpenFreeMap supplies map footprints. Use a public example for testing.</small>
+<small id=privacy>Address is sent to the selected open geocoder (Postcodes.io, PDOK or Photon). OpenFreeMap supplies 3D map footprints; OpenStreetMap public tiles are used for low-volume 2D fallback. Use a public example for testing.</small>
 <div id=nlTools hidden style="margin-top:10px;background:#edf2e9;padding:12px;border-radius:10px"><b style="margin:0 0 5px">Netherlands · 3DBAG roof geometry</b><small>Enter a BAG building ID to load its measured 3D geometry. You can also load the public documentation example.</small><div class=row><input id=bagID placeholder="16-digit BAG building ID" maxlength=37><button onclick="loadBag()">Load 3D building</button><button onclick="bagID.value='1655100000500568';loadBag()">Example</button></div><small>API unavailable? <button type=button onclick="cityImport.click()">Import CityJSON file</button><input id=cityImport type=file accept=".json,.city.json" hidden></small></div>
 <small id=msg role=status>Enter your address above or explore the sample below.</small></div>
 <dialog id=dataBox style="width:min(620px,95%);max-height:85vh;overflow:auto"><h2>Open data options</h2><p>OpenStreetMap geometry is available in all markets subject to local coverage. The Dutch 3DBAG model can be rendered and recoloured here. Other sources below are external explorers or downloads, pending integration.</p><div id=dataLinks></div><small>Data licensing, coverage and survey accuracy vary. Product concepts are illustrative; measurements must be surveyed before installation. Public endpoints may have limits or be unavailable.</small><button class="primary wide" onclick="dataBox.close()">Back to design</button></dialog><link rel=stylesheet href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"><main><section><div id=map hidden></div><canvas id="view" aria-label="Interactive 3D conservatory"></canvas><div class=badge>◇　Sample property · 3D</div><small class=hint>Drag to rotate & tilt　·　Scroll to zoom</small>
@@ -23,7 +23,7 @@ const fit=document.getElementById('fit'),holder=document.getElementById('map'),n
 function statusMsg(x){notice.textContent=x}
 function resetMode(m){
  if(map)map.remove();map=null;parts=[];holder.replaceChildren();placed=false;mode=m;buildingToggle.hidden=true;bagTools.hidden=m!=='bag';st.disabled=m==='bag'
- document.body.classList.toggle('mapped',m==='osm'||m==='google');fit.hidden=holder.hidden=!document.body.classList.contains('mapped');photoTools.hidden=m!=='photo'
+ document.body.classList.toggle('mapped',m==='osm'||m==='google'||m==='leaf');fit.hidden=holder.hidden=!document.body.classList.contains('mapped');photoTools.hidden=m!=='photo'
  document.querySelector('.badge').textContent=m==='bag'?'3DBAG · Real building geometry':m==='photo'?'Your photo · 2D':'◇　Sample property · 3D'
  document.querySelector('.hint').hidden=document.querySelector('.bar').hidden=m==='photo'
  document.querySelector('.bar').style.display=(m==='sample'||m==='bag')?'flex':'none'
@@ -36,7 +36,7 @@ const markets={GB:['UK postcode','House number and street','SW1A 2AA','10 Downin
 const datasets=[['Netherlands — 3DBAG (CC BY 4.0)','https://3dbag.nl/','Live geometry by building ID; Dutch address search via PDOK.'],['Helsinki — city mesh','https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d','Official aerial 3D explorer; opens separately.'],['England — Environment Agency LiDAR','https://environment.data.gov.uk/dataset/9ba4d5ac-d596-445a-9056-dae3ddec0178','Open elevation download; live reconstruction not integrated.'],['Switzerland — swissBUILDINGS3D','https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d-3-0-beta','Open roof and facade geometry download.'],['Berlin — LoD2','https://daten.berlin.de/datensaetze/3d-gebaudemodelle-im-level-of-detail-2-lod-2-3c7c49af','Open building geometry download.'],['France — IGN LiDAR HD','https://www.ign.fr/institut/programme-lidar-hd-vers-une-nouvelle-cartographie-3d-du-territoire','Open point cloud data.'],['USA — USGS 3DEP','https://www.usgs.gov/3d-elevation-program/about-3dep-products-services','Open elevation data.']];
 dataLinks.innerHTML=datasets.map(x=>'<p><a target="_blank" rel="noopener noreferrer" href="'+x[1]+'">'+x[0]+'</a><small>'+x[2]+'</small></p>').join('');
 function marketChange(){sample();let m=markets[market.value];pcLabel.textContent=m[0];streetLabel.textContent=m[1];pc.placeholder=m[2];street.placeholder=m[3];pc.value=street.value='';nlTools.hidden=market.value!=='NL';bagID.value='';statusMsg('Choose a location in '+(m[6]||'your country')+' or explore the market demo.')}
-async function preset(){let m=markets[market.value];pc.value=m[2];street.value=m[3];let id=++epoch;go.disabled=true;try{await showMap(m[4],m[5],m[3]+', '+m[2],'Illustrative public map centre — select the target property.',id)}catch(e){if(id===epoch)statusMsg('Map could not load. Try a photo or sample.')}finally{if(id===epoch)go.disabled=false}}
+async function preset(){let m=markets[market.value];pc.value=m[2];street.value=m[3];let id=++epoch;go.disabled=true;try{await showMap(m[4],m[5],m[3]+', '+m[2],'Illustrative public map centre — select the target property.',id)}catch(e){if(id===epoch){resetMode('sample');address='Sample property';draw();statusMsg('Map could not load. Showing sample model; try a property photo.')}}finally{if(id===epoch)go.disabled=false}}
 lookup.onsubmit=async e=>{
  e.preventDefault();let country=market.value,m=markets[country],code=pc.value.trim(),streetName=street.value.trim();
  if(!streetName&&!code)return statusMsg('Enter an address or latitude, longitude.');
@@ -56,7 +56,8 @@ lookup.onsubmit=async e=>{
  await showMap(lat,lng,name,label,id);
  }catch(err){if(id===epoch){resetMode('sample');address='Sample property';draw();statusMsg('Location unavailable. Try a more specific address, decimal latitude/longitude, a market demo or your own photo.')}}finally{if(id===epoch)go.disabled=false}
 }
-async function showMap(lat,lng,name,label,id){
+async function showMap(lat,lng,name,label,id){try{await show3DMap(lat,lng,name,label,id)}catch(e){if(id===epoch)await show2DMap(lat,lng,name,label,id)}}
+async function show3DMap(lat,lng,name,label,id){
  if(!window.maplibregl)await loadJS('https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js');
  if(id!==epoch)return;
  resetMode('osm');address=name;map=new maplibregl.Map({container:holder,style:'https://tiles.openfreemap.org/styles/positron',center:[lng,lat],zoom:18.5,maxZoom:22,pitch:40,maxPitch:75});
@@ -69,9 +70,19 @@ async function showMap(lat,lng,name,label,id){
  map.addLayer({id:'products',source:'design',type:'fill-extrusion',paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height'],'fill-extrusion-color':['get','color']}});
  buildings(false);map.on('click',e=>place(e.lngLat.lng,e.lngLat.lat));statusMsg(label+' — confirm the correct building and click the proposed product centre.');
  });statusMsg(label+' · Loading open building outlines…');fitText.textContent='Click the map to place an illustrative product. Adjust size and rotation.';holder.scrollIntoView({block:'center'});
- setTimeout(()=>{if(active===map&&!map.getSource('design'))statusMsg('Map unavailable. Try a local photo or the sample model.')},18000);
+ setTimeout(()=>{if(active===map&&!map.getSource('design'))show2DMap(lat,lng,name,label,id).catch(()=>{if(id===epoch){resetMode('sample');draw();statusMsg('Map services unavailable. Sample model shown. Try a local photo.')}})},18000);
 }
 
+async function show2DMap(lat,lng,name,label,id){
+ if(id!==epoch)return;
+ statusMsg('3D map unavailable on this device. Loading a 2D map…');
+ if(!window.L){let css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(css);await loadJS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')}
+ if(id!==epoch)return;
+ resetMode('leaf');address=name;map=L.map(holder,{maxZoom:19}).setView([lat,lng],18);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+ fitText.textContent='2D fallback · choose the location and adjust the product footprint. Use the sample model for full 3D rotation.';
+ map.on('click',e=>place(e.latlng.lng,e.latlng.lat));statusMsg(label+' · 2D fallback — select your property on the map.');holder.scrollIntoView({block:'center'});
+}
 let bagFaces=[],roofFace=-1,projectedFaces=[],bagLabel='';
 cityImport.onchange=async()=>{let file=cityImport.files[0];if(!file)return;try{if(file.size>15000000)throw Error('Choose a single building under 15 MB');let faces=cityFaces(JSON.parse(await file.text()));epoch++;go.disabled=false;bagFaces=faces;roofFace=-1;resetMode('bag');address='Imported building';a=.61;t=.49;z=1;tab=0;panel();statusMsg('Local CityJSON model loaded. Confirm source, licence and roof surface classification.')}catch(e){statusMsg('Could not import model: '+e.message)}finally{cityImport.value=''}}
 function cityFaces(payload){
@@ -117,12 +128,13 @@ function bagPick(e){let x=e.offsetX*2,y=e.offsetY*2;for(let {i,f,pts} of [...pro
 
 let flat=false
 function buildings(value){flat=value;if(map.getLayer('homes'))map.setPaintProperty('homes','fill-extrusion-height',value ? 0.12 : ['coalesce',['get','render_height'],6]);buildingToggle.hidden=false;buildingToggle.textContent=value?'Show 3D buildings':'Flatten buildings'}
-function place(lng,lat){point={lng,lat};placed=true;fitText.textContent='Design placed. Click again to reposition. Adjust dimensions to match your conservatory.';if(mode==='osm'){buildings(true);map.easeTo({center:[lng,lat],zoom:20.4,pitch:52})}else{map.center={lng,lat,altitude:2};map.range=26;map.tilt=52}renderMap()}
+function place(lng,lat){point={lng,lat};placed=true;fitText.textContent='Design placed. Click again to reposition. Adjust dimensions to match your conservatory.';if(mode==='leaf'){fitText.textContent='2D placement saved. Rotate the footprint using the rotation slider. Use your photo or sample model for 3D finishes.';map.setView([lat,lng],19);renderMap();return}if(mode==='osm'){buildings(true);map.easeTo({center:[lng,lat],zoom:20.4,pitch:52})}else{map.center={lng,lat,altitude:2};map.range=26;map.tilt=52}renderMap()}
 function renderMap(){
  for(let input of fit.querySelectorAll('input'))input.previousElementSibling.textContent=input.value
  if(!placed||!map)return
  let w=+spanW.value/2,l=+depth.value/2,angle=+rot.value*Math.PI/180,h=+heightM.value,cs=Math.cos(angle),sn=Math.sin(angle)
  function ll(x,y){return [point.lng+(x*cs-y*sn)/(111320*Math.cos(point.lat*Math.PI/180)),point.lat+(x*sn+y*cs)/111320]}
+ if(mode==='leaf'){parts.forEach(x=>x.remove());parts=[];let q=[ll(-w,-l),ll(w,-l),ll(w,l),ll(-w,l)].map(([lng,lat])=>[lat,lng]);parts.push(L.polygon(q,{color:fc[f],fillColor:rc[r],fillOpacity:.82,weight:3}).addTo(map));if(s){let q2=[ll(-w,-l),ll(w,-l)].map(([lng,lat])=>[lat,lng]);parts.push(L.polyline(q2,{color:sc[s],weight:5}).addTo(map))}return}
  let features=[];parts.forEach(x=>x.remove());parts=[]
  function box(x,y,X,Y,b,H,color){
  let q=[ll(x,y),ll(X,y),ll(X,Y),ll(x,Y)]
@@ -141,8 +153,8 @@ function renderMap(){
  for(let j=0;j<steps;j++){let u=j/steps*.9;box(-w*(1-u*.7),-l*(1-u),w*(1-u*.7),l*(1-u),h+j*.09,h+.1+j*.09,rc[r])}
  if(mode==='osm')map.getSource('design').setData({type:'FeatureCollection',features})
 }
-function orbit(v){if(mode==='osm')map.rotateTo(map.getBearing()+v);else map.heading=(map.heading+v+360)%360}
-function tiltMap(v){if(mode==='osm')map.setPitch(Math.min(75,Math.max(0,map.getPitch()+v)));else map.tilt=Math.min(80,Math.max(0,map.tilt+v))}
+function orbit(v){if(mode==='leaf')return statusMsg('2D fallback map cannot rotate. Use the sample or photo view.');if(mode==='osm')map.rotateTo(map.getBearing()+v);else map.heading=(map.heading+v+360)%360}
+function tiltMap(v){if(mode==='leaf')return statusMsg('2D fallback map cannot tilt. Use the sample model for 3D.');if(mode==='osm')map.setPitch(Math.min(75,Math.max(0,map.getPitch()+v)));else map.tilt=Math.min(80,Math.max(0,map.tilt+v))}
 file.onchange=async()=>{let blob=file.files[0];if(!blob)return;let img=new Image();img.src=URL.createObjectURL(blob);try{await img.decode();epoch++;go.disabled=false;photo=img;resetMode('photo');marks=[[],[]];target=0;address=street.value.trim()||'Local photo';draw();statusMsg('Photo stays on this device. Mark four corners in order around the roof, then mark a window.')}catch{statusMsg('Choose a JPEG or PNG image.')}finally{URL.revokeObjectURL(img.src);file.value=''}}
 function drawPhoto(){
  let W=view.width=view.clientWidth*2,H=view.height=view.clientHeight*2,k=Math.min(W/photo.width,H/photo.height),w=photo.width*k,h=photo.height*k,x=(W-w)/2,y=(H-h)/2
@@ -159,7 +171,7 @@ function drawPhoto(){
 }
 function panel(){rt.className=tab?'':'on';st.className=tab?'on':''
 options.innerHTML='<b>Choose your '+(tab?'shades':'roof')+'</b>'+(tab?shades:roofs).map((n,j)=>'<button class="card '+(j===(tab?s:r)?'on':'')+'" onclick="'+(tab?'s':'r')+'='+j+';panel()"><i style="--c:'+(tab?sc:rc)[j]+';'+(tab?'background:repeating-linear-gradient(#fff2 0 2px,transparent 3px 6px),var(--c)':j==2?'background:linear-gradient(130deg,#aed4de,white,#8cb3c2)':'')+'"></i><span>'+n+'<small>'+(tab?['Unobstructed view','Soft woven fabric','Textured folds']:['Flat composite tiles','Warm clay finish','Glazed roof panels'])[j]+'</small></span></button>').join('')+(tab&&s?'<label>Shade drop · <span id=percent>'+d+'%</span></label><input type=range value='+d+' oninput="d=+this.value;percent.textContent=d+\'%\';draw()">':'')+(mode==='bag'?'':'<b>Frame finish　<span style="font-weight:400">'+frames[f]+'</span></b>'+fc.map((c,j)=>'<button title="'+frames[j]+'" class="dot '+(j==f?'on':'')+'" style="background:'+c+'" onclick="f='+j+';panel()"></button>').join(''));draw()}
-function info(){return [address+' · '+({sample:'Sample model',photo:'Photo mock-up',osm:'Estimated building model',google:'Google map',bag:'3DBAG measured geometry (illustrative finishes)'})[mode],'Roof — '+roofs[r],mode==='bag'?'Roof faces only — windows not modeled':'Shades — '+shades[s]+(s?' ('+d+'%)':''),mode==='bag'?'3DBAG · CC BY 4.0':'Frames — '+frames[f]]}
+function info(){return [address+' · '+({sample:'Sample model',photo:'Photo mock-up',osm:'Estimated building model',google:'Google map',bag:'3DBAG measured geometry (illustrative finishes)',leaf:'2D map placement (illustrative)'})[mode],'Roof — '+roofs[r],mode==='bag'?'Roof faces only — windows not modeled':'Shades — '+shades[s]+(s?' ('+d+'%)':''),mode==='bag'?'3DBAG · CC BY 4.0':'Frames — '+frames[f]]}
 function review(){if(map&&!placed){fitText.textContent='Select the conservatory centre first.';fit.scrollIntoView();return}
 previewPic.hidden=!!map;document.querySelector('#summary .primary').hidden=!!map;if(!map)save(false);details.textContent=info().join('\n\n')+(map?'\n\n'+spanW.value+' × '+depth.value+' m · Eaves '+heightM.value+' m · '+rot.value+'°':'');summary.showModal()}
 function save(download=true){let c=document.createElement('canvas');c.width=view.width;c.height=view.height+210;let g=c.getContext('2d');g.fillStyle='#eef1ea';g.fillRect(0,0,c.width,c.height);g.drawImage(view,0,0);g.fillStyle='#163c32';g.font='24px Arial';info().forEach((l,j)=>g.fillText(l,30,view.height+42+j*40,c.width-60));let link=document.createElement('a');link.download='Eaves-design.png';link.href=c.toDataURL();previewPic.src=link.href;if(download)link.click()}
